@@ -141,3 +141,48 @@ def summarize_monthly_unemployment(df: pd.DataFrame) -> pd.DataFrame:
         result["estimated_unemployed"] / result["estimated_labour_force"] * 100.0
     )
     return result
+
+
+def compare_2020_unemployment_periods(df: pd.DataFrame) -> pd.DataFrame:
+    """Compare Jan-Mar and Apr-Oct 2020 only, excluding all other years.
+
+    This is a descriptive before/after split, not a causal estimate of the
+    effect of COVID-19 or restrictions.
+    """
+    if not isinstance(df, pd.DataFrame):
+        raise TypeError("Expected a pandas DataFrame.")
+    data = df.copy()
+    data.columns = data.columns.astype(str).str.strip()
+    missing = [column for column in ("Date", "Estimated Unemployment Rate (%)")
+               if column not in data.columns]
+    if missing:
+        raise ValueError(f"Missing required columns: {missing}")
+    data["Date"] = _parse_source_dates(data["Date"])
+    data["Estimated Unemployment Rate (%)"] = pd.to_numeric(
+        data["Estimated Unemployment Rate (%)"], errors="coerce"
+    )
+    values = data["Estimated Unemployment Rate (%)"].to_numpy(dtype=float)
+    if data["Date"].isna().any() or not np.isfinite(values).all():
+        raise ValueError("Period comparison contains invalid dates or rates.")
+    if not data["Estimated Unemployment Rate (%)"].between(0, 100).all():
+        raise ValueError("Unemployment rate must be between 0 and 100.")
+
+    in_scope = (
+        data["Date"].ge(pd.Timestamp("2020-01-01"))
+        & data["Date"].lt(pd.Timestamp("2020-11-01"))
+    )
+    scoped = data.loc[in_scope].copy()
+    if scoped.empty:
+        raise ValueError("No observations found in the January-October 2020 comparison window.")
+    scoped["Period"] = np.where(
+        scoped["Date"] < pd.Timestamp("2020-04-01"),
+        "Jan-Mar 2020",
+        "Apr-Oct 2020",
+    )
+    result = scoped.groupby("Period")["Estimated Unemployment Rate (%)"].agg(
+        ["count", "mean", "min", "max"]
+    )
+    required_periods = ["Jan-Mar 2020", "Apr-Oct 2020"]
+    if not set(required_periods).issubset(result.index):
+        raise ValueError("Both Jan-Mar 2020 and Apr-Oct 2020 observations are required.")
+    return result.reindex(required_periods).round(2)

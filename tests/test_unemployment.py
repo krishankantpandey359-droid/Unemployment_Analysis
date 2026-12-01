@@ -6,6 +6,7 @@ import pandas as pd
 from src.unemployment import (
     clean_unemployment_data,
     summarize_monthly_unemployment,
+    compare_2020_unemployment_periods,
 )
 
 
@@ -140,3 +141,37 @@ class TestMonthlyUnemploymentSummary(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class Test2020PeriodComparison(unittest.TestCase):
+    def test_comparison_excludes_observations_from_other_years(self):
+        frame = pd.DataFrame({
+            "Date": [
+                "15-01-2019", "15-02-2019",
+                "15-01-2020", "15-03-2020",
+                "15-04-2020", "15-10-2020",
+                "15-11-2020",
+            ],
+            "Estimated Unemployment Rate (%)": [90, 80, 10, 20, 30, 40, 99],
+        })
+        result = compare_2020_unemployment_periods(frame)
+        self.assertEqual(result.loc["Jan-Mar 2020", "count"], 2)
+        self.assertEqual(result.loc["Apr-Oct 2020", "count"], 2)
+        self.assertAlmostEqual(result.loc["Jan-Mar 2020", "mean"], 15)
+        self.assertAlmostEqual(result.loc["Apr-Oct 2020", "mean"], 35)
+
+    def test_requires_both_2020_periods(self):
+        frame = pd.DataFrame({
+            "Date": ["15-01-2020"],
+            "Estimated Unemployment Rate (%)": [10],
+        })
+        with self.assertRaisesRegex(ValueError, "Both Jan-Mar 2020"):
+            compare_2020_unemployment_periods(frame)
+
+    def test_rejects_invalid_rate(self):
+        frame = pd.DataFrame({
+            "Date": ["15-01-2020", "15-04-2020"],
+            "Estimated Unemployment Rate (%)": [101, 20],
+        })
+        with self.assertRaisesRegex(ValueError, "between 0 and 100"):
+            compare_2020_unemployment_periods(frame)
