@@ -1,5 +1,10 @@
 # Unemployment Analysis
 
+## GitHub Actions
+
+[![CI](https://github.com/krishankantpandey359-droid/Unemployment_Analysis/actions/workflows/unemployment-checks.yml/badge.svg?branch=main)](https://github.com/krishankantpandey359-droid/Unemployment_Analysis/actions/workflows/unemployment-checks.yml)
+
+
 ## Project Overview
 
 This project analyses unemployment patterns across regions of India using the CodeAlpha-style unemployment dataset. The notebook covers data cleaning, monthly regional trends, region-wise comparisons, pre-COVID versus COVID-period descriptions, correlation, and visual summaries.
@@ -68,7 +73,3 @@ Python, Pandas, NumPy, Matplotlib, Seaborn, Jupyter Notebook, and GitHub Actions
 ## Author
 
 Srishti Pandey, MCA Data Science
-
-## Latest GitHub Actions validation
-
-Latest successful main-branch workflow run verified on 26 November 2026: [GitHub Actions run #45804944646](https://github.com/krishankantpandey359-droid/Unemployment_Analysis/actions/runs/45804944646). This confirms the configured automated checks, not every manual or deployment feature.
