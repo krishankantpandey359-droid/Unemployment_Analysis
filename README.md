@@ -39,7 +39,7 @@ Main fields:
 
 - The `main` notebook reports both the unweighted mean of regional unemployment rates and an estimated labour-force-weighted rate.
 - Repeated observations are first averaged within each region and month, so regions with more weekly records do not receive extra weight.
-- The weighted result is inferred from supplied employment and labour-participation estimates, not independently measured labour-force counts. It is an approximation, not an official national unemployment estimate.
+- The weighted result estimates each region's labour force as `Estimated Employed / (1 - Unemployment Rate / 100)`, then derives unemployed people from that estimate and the unemployment rate. Labour-participation rate is validated as a source field but is not used as the denominator. This is an approximation, not an official national unemployment estimate.
 - Region-level comparisons are descriptive. Differences in regional coverage and record counts can affect the mean.
 - The pre-COVID versus COVID comparison does not establish that COVID caused the observed changes.
 - Correlation does not establish causation.

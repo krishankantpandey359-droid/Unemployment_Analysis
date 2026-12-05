@@ -76,7 +76,7 @@ def clean_unemployment_data(raw: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
 def summarize_monthly_unemployment(df: pd.DataFrame) -> pd.DataFrame:
     """Summarize regional unemployment and an inferred labour-force-weighted rate.
 
-    Labour force is estimated as employed divided by the labour participation
+    Labour force is estimated as employed divided by one minus the unemployment
     rate. Regional weekly observations are averaged within each month before
     regional estimates are combined. The weighted result is an approximation
     from the supplied estimates, not an independently verified official rate.
@@ -113,12 +113,23 @@ def summarize_monthly_unemployment(df: pd.DataFrame) -> pd.DataFrame:
         raise ValueError("Labour participation rate must be between 0 and 100.")
     if (data["Estimated Employed"] < 0).any():
         raise ValueError("Estimated employed values must not be negative.")
-    participation = participation_pct / 100.0
-    if participation.le(0).any():
-        raise ValueError("Labour participation rate must be greater than 0 to infer labour force.")
+    if (
+        participation_pct.eq(0) & data["Estimated Employed"].gt(0)
+    ).any():
+        raise ValueError(
+            "Labour participation rate must be positive when employment is positive."
+        )
+
+    unemployment_rate = data["Estimated Unemployment Rate (%)"] / 100.0
+    if unemployment_rate.ge(1.0).any():
+        raise ValueError(
+            "Unemployment rate must be less than 100% to infer a finite labour force."
+        )
 
     data["Month"] = data["Date"].dt.to_period("M").astype(str)
-    data["Estimated Labour Force"] = data["Estimated Employed"] / participation
+    data["Estimated Labour Force"] = (
+        data["Estimated Employed"] / (1.0 - unemployment_rate)
+    )
     data["Estimated Unemployed"] = (
         data["Estimated Labour Force"]
         * data["Estimated Unemployment Rate (%)"] / 100.0
