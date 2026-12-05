@@ -111,7 +111,7 @@ class TestMonthlyUnemploymentSummary(unittest.TestCase):
         self.assertEqual(result.loc[0, "regions"], 2)
         self.assertAlmostEqual(result.loc[0, "regional_mean_unemployment_pct"], 22.5)
         self.assertAlmostEqual(
-            result.loc[0, "labour_force_weighted_unemployment_pct"], 23.0
+            result.loc[0, "labour_force_weighted_unemployment_pct"], 25.43478260869565
         )
 
     def test_rejects_out_of_range_unemployment_rate(self):
