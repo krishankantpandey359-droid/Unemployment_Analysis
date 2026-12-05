@@ -111,7 +111,7 @@ class TestMonthlyUnemploymentSummary(unittest.TestCase):
         self.assertEqual(result.loc[0, "regions"], 2)
         self.assertAlmostEqual(result.loc[0, "regional_mean_unemployment_pct"], 22.5)
         self.assertAlmostEqual(
-            result.loc[0, "labour_force_weighted_unemployment_pct"], 25.0
+            result.loc[0, "labour_force_weighted_unemployment_pct"], 23.0
         )
 
     def test_rejects_out_of_range_unemployment_rate(self):
@@ -123,7 +123,14 @@ class TestMonthlyUnemploymentSummary(unittest.TestCase):
     def test_rejects_zero_labour_participation(self):
         raw = self.raw.copy()
         raw.loc[0, "Estimated Labour Participation Rate (%)"] = 0
-        with self.assertRaisesRegex(ValueError, "greater than 0"):
+        with self.assertRaisesRegex(ValueError, "positive when employment is positive"):
+            summarize_monthly_unemployment(raw)
+
+
+    def test_rejects_100_percent_unemployment_when_labour_force_is_not_inferable(self):
+        raw = self.raw.copy()
+        raw.loc[0, "Estimated Unemployment Rate (%)"] = 100.0
+        with self.assertRaisesRegex(ValueError, "less than 100%"):
             summarize_monthly_unemployment(raw)
 
     def test_rejects_non_finite_numeric_values(self):
