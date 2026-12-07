@@ -146,10 +146,6 @@ class TestMonthlyUnemploymentSummary(unittest.TestCase):
             summarize_monthly_unemployment(raw)
 
 
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
-
-
 class Test2020PeriodComparison(unittest.TestCase):
     def test_comparison_excludes_observations_from_other_years(self):
         frame = pd.DataFrame({
@@ -182,3 +178,7 @@ class Test2020PeriodComparison(unittest.TestCase):
         })
         with self.assertRaisesRegex(ValueError, "between 0 and 100"):
             compare_2020_unemployment_periods(frame)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
