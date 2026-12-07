@@ -71,6 +71,6 @@ Python, Pandas, NumPy, Matplotlib, Seaborn, Jupyter Notebook, and GitHub Actions
 
 Srishti Pandey, MCA Data Science
 
-## Latest GitHub Actions validation
+## GitHub Actions status
 
-Latest successful main-branch GitHub Actions run verified on 5 December 2026: [run #47532771818](https://github.com/krishankantpandey359-droid/Unemployment_Analysis/actions/runs/47532771818). This confirms the configured automated checks for that commit, not every manual or deployment feature.
+For current workflow status and full run history, see the [GitHub Actions page](https://github.com/krishankantpandey359-droid/Unemployment_Analysis/actions). The CI badge above links to the configured workflow.
