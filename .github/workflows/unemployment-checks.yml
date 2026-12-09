@@ -30,7 +30,7 @@ jobs:
       - name: Run data validation tests
         run: python -m unittest discover -s tests -v
       - name: Execute complete notebook
-        run: jupyter nbconvert --to notebook --execute "CodeAlpha_Unemployment_Analysis (1).ipynb" --output executed_notebook.ipynb --ExecutePreprocessor.timeout=600
+        run: jupyter nbconvert --to notebook --execute "unemployment_analysis.ipynb" --output executed_notebook.ipynb --ExecutePreprocessor.timeout=600
       - name: Verify notebook execution
         run: |
           python - <<'PY'
@@ -66,10 +66,10 @@ jobs:
           path: artifact
       - name: Commit executed notebook outputs to main
         run: |
-          cp "artifact/executed_notebook.ipynb" "CodeAlpha_Unemployment_Analysis (1).ipynb"
+          cp "artifact/executed_notebook.ipynb" "unemployment_analysis.ipynb"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "CodeAlpha_Unemployment_Analysis (1).ipynb"
+          git add "unemployment_analysis.ipynb"
           if ! git diff --cached --quiet; then
             git commit -m "chore: save verified notebook execution outputs"
             git push
