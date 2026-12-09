@@ -74,3 +74,7 @@ Srishti Pandey, MCA Data Science
 ## GitHub Actions status
 
 For current workflow status and full run history, see the [GitHub Actions page](https://github.com/krishankantpandey359-droid/Unemployment_Analysis/actions). The CI badge above links to the configured workflow.
+
+## GitHub Actions validation
+
+Check the [GitHub Actions workflow history](https://github.com/krishankantpandey359-droid/Unemployment_Analysis/actions/workflows/unemployment-checks.yml) for the latest run and its commit. A successful run confirms only the configured automated checks for that commit, not every manual or deployment feature.
